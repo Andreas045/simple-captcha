@@ -65,25 +65,29 @@ module SimpleCaptcha #:nodoc
     private
 
       def generate_simple_captcha_image(simple_captcha_key) #:nodoc
-        amplitude, frequency = ImageHelpers.distortion(SimpleCaptcha.distortion)
-        text = Utils::simple_captcha_value(simple_captcha_key)
+  amplitude, frequency = ImageHelpers.distortion(SimpleCaptcha.distortion)
+  text = Utils::simple_captcha_value(simple_captcha_key)
 
-        params = ImageHelpers.image_params(SimpleCaptcha.image_style).dup
-        params << "-size #{SimpleCaptcha.image_size}"
-        params << "-wave #{amplitude}x#{frequency}"
-        params << "-gravity Center"
-        params << "-pointsize 22"
-        params << "-implode #{ImageHelpers.implode}"
-        unless SimpleCaptcha.font.empty?
-          params << "-font #{SimpleCaptcha.font}"
-        end
-        params << "label:#{text}"
-        if SimpleCaptcha.noise and SimpleCaptcha.noise > 0
-          params << "-evaluate Uniform-noise #{SimpleCaptcha.noise}"
-        end
-        params << "jpeg:-"
+  params = ImageHelpers.image_params(SimpleCaptcha.image_style).dup
+  params << "-size #{SimpleCaptcha.image_size}"
+  params << "-gravity Center"
+  params << "-pointsize 22"
 
-        SimpleCaptcha::Utils::run("convert", params.join(' '))
-      end
+  unless SimpleCaptcha.font.empty?
+    params << "-font #{SimpleCaptcha.font}"
+  end
+
+  params << "label:#{text}"
+  params << "-wave #{amplitude}x#{frequency}"
+  params << "-implode #{ImageHelpers.implode}"
+
+  if SimpleCaptcha.noise && SimpleCaptcha.noise > 0
+    params << "-evaluate Uniform-noise #{SimpleCaptcha.noise}"
+  end
+
+  params << "jpeg:-"
+
+  SimpleCaptcha::Utils::run("magick", params.join(' '))
+end
   end
 end
